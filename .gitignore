@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+*.bak
+*.log
+_backups/
+received_images/
+code_logs/
+whitelist*.json
+code_owner.txt
+node_modules/
+dist/
+build/

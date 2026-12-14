@@ -1,0 +1,16 @@
+services:
+  cat-tank:
+    build: .
+    command: python generated_code/cat_tank_v3/app.py
+    ports:
+      - "127.0.0.1:8080:8080"
+    restart: unless-stopped
+    mem_limit: 128m
+
+  chess:
+    build: .
+    command: python generated_code/chess_8081/app.py
+    ports:
+      - "127.0.0.1:8081:8081"
+    restart: unless-stopped
+    mem_limit: 128m
