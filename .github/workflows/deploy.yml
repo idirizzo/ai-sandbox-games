@@ -18,10 +18,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Check syntax & build dist
+      - name: Syntax check, smoke tests & static build
         run: |
-          python -m py_compile generated_code/chess_8081/app.py generated_code/cat_tank_v3/app.py build_static.py
-          python build_static.py
+          python -m py_compile generated_code/chess_8081/app.py generated_code/cat_tank_v3/app.py build_static.py tests/smoke_test.py
+          python tests/smoke_test.py
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

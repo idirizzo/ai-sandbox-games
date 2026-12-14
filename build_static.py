@@ -9,13 +9,26 @@ PROJECTS = {
 }
 
 def extract_html(py_file: Path) -> str:
-    tree = ast.parse(py_file.read_text(encoding="utf-8"), filename=str(py_file))
+    src = py_file.read_text(encoding="utf-8")
+    tree = ast.parse(src, filename=str(py_file))
+    # 1. Ищем присваивание HTML / PAGE / INDEX / TEMPLATE
     for node in tree.body:
-        if isinstance(node, ast.Assign):
-            for target in node.targets:
-                if isinstance(target, ast.Name) and target.id == "HTML":
-                    return ast.literal_eval(node.value)
-    raise RuntimeError(f"HTML variable not found in {py_file}")
+        if isinstance(node, (ast.Assign, ast.AnnAssign)) and getattr(node, "value", None):
+            try:
+                val = ast.literal_eval(node.value)
+                if isinstance(val, str) and ("<!doctype html" in val.lower() or "<html" in val.lower()):
+                    return val
+            except Exception:
+                pass
+    # 2. Запасной поиск самой длинной строковой константы с HTML в файле
+    candidates = [
+        node.value for node in ast.walk(tree)
+        if isinstance(node, ast.Constant) and isinstance(node.value, str)
+        and ("<!doctype html" in node.value.lower() or "<html" in node.value.lower())
+    ]
+    if candidates:
+        return max(candidates, key=len)
+    raise RuntimeError(f"HTML content not found in {py_file}")
 
 def main():
     DIST.mkdir(parents=True, exist_ok=True)
