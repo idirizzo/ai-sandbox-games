@@ -34,10 +34,24 @@ def user_label(u):
     return f"{name} ({uname}, ID: {u.id})"
 def exec_oracle():
     log("EXEC -> Запуск deploy.bat для Oracle VPS...")
-    res = subprocess.run(["cmd.exe", "/c", "deploy.bat"], cwd=PROJECT_DIR, capture_output=True, text=True)
-    log(f"DONE -> Oracle deploy завершен (код: {res.returncode})")
-    out = f"Код: {res.returncode}\n{res.stdout}\n{res.stderr}".strip()
-    return out[-3500:] if len(out) > 3500 else out
+    olog = os.path.join(LOG_DIR, "oracle_deploy.log")
+    try:
+        res = subprocess.run(["cmd.exe", "/c", "deploy.bat"], cwd=PROJECT_DIR, capture_output=True, text=True, timeout=120)
+        full = f"ExitCode: {res.returncode}\n--- STDOUT ---\n{res.stdout}\n--- STDERR ---\n{res.stderr}".strip()
+        open(olog, "w", encoding="utf-8").write(full)
+        log(f"DONE -> Oracle deploy завершен (код: {res.returncode})")
+        short = full[-3000:] if len(full) > 3000 else full
+        return f"{short}\n\nЛог сохранён: logs\\oracle_deploy.log"
+    except subprocess.TimeoutExpired:
+        msg = "TIMEOUT: deploy.bat выполнялся дольше 120 сек (возможно завис SSH или ожидание ввода)."
+        open(olog, "w", encoding="utf-8").write(msg)
+        log("ERR  -> " + msg)
+        return msg
+    except Exception as e:
+        msg = f"ERR запуска deploy.bat: {e}"
+        open(olog, "w", encoding="utf-8").write(msg)
+        log("ERR  -> " + msg)
+        return msg
 
 def exec_github(commit_msg="Deploy via Qwen TG"):
     log(f"EXEC -> Проверка git status перед push (commit: '{commit_msg}')...")
