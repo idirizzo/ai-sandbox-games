@@ -1,0 +1,12 @@
+services:
+  app:
+    build: .
+    container_name: chess
+    restart: unless-stopped
+    mem_limit: 256m
+    networks:
+      - webnet
+
+networks:
+  webnet:
+    external: true
