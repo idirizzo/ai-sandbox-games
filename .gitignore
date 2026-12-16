@@ -13,3 +13,9 @@ code_owner.txt
 node_modules/
 dist/
 build/
+
+models/
+ov_cache/
+
+models/
+ov_cache/

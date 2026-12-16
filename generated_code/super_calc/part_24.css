@@ -1,0 +1,12 @@
+.keys {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0,1fr));
+  grid-auto-rows: 58px;
+  gap: 10px;
+  grid-template-areas:
+    "c   d   m   s"
+    "7   8   9   p"
+    "4   5   6   e"
+    "1   2   3   e"
+    "z   z   t   t";
+}

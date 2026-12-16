@@ -1,0 +1,3 @@
+def _iter_files(root_dir):
+    stack=[(root_dir, 0)]
+    ...

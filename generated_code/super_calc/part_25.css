@@ -1,0 +1,3 @@
+.key-eq { grid-area: e; }        /* spans rows 3-4 via area definition */
+.key-zero { grid-area: z; }
+.key-dot { grid-area: t; }

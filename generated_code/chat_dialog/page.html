@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Chat POC v3</title>
+<link rel="stylesheet" href="/ui/app.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <h1>Chat POC &middot; диалог</h1>
+    <div class="sub"><span id="fileTitle">chat_logs</span> &middot; http://127.0.0.1:8000</div>
+  </div>
+  <button id="btn" type="button">Обновить</button>
+</header>
+
+<nav class="tabs">
+  <button class="tab active" id="tab-chat" data-tab="chat" type="button">Чат</button>
+  <button class="tab" id="tab-img" data-tab="img" type="button">Изображения <span class="badge" id="imgCount">0</span></button>
+</nav>
+
+<div class="wrap">
+  <section id="view-chat">
+    <div class="grid" id="files"></div>
+    <div id="chat" class="dialog"><div class="empty">Выберите файл в списке выше.</div></div>
+  </section>
+
+  <section id="view-img" hidden>
+    <div class="gallery" id="gallery"></div>
+  </section>
+</div>
+
+<div class="lightbox" id="lightbox" hidden>
+  <button class="lb-btn lb-prev" id="lbPrev" type="button">&#8249;</button>
+  <img id="lbImg" alt="">
+  <button class="lb-btn lb-next" id="lbNext" type="button">&#8250;</button>
+  <div class="lb-bar">
+    <span id="lbInfo"></span>
+    <button class="lb-close" id="lbClose" type="button">Закрыть</button>
+  </div>
+</div>
+
+<script src="/ui/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:radial-gradient(1200px 600px at 15% -10%,#1b2748 0%,#0b1020 55%) fixed,#0b1020;color:#e8edf7;font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;min-height:100vh}
+a{color:#8fb0ff;text-decoration:none}
+.wrap{max-width:1240px;margin:0 auto;padding:28px 22px 60px}
+.topbar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:26px}
+.brand{...}
+h1{font-size:26px;margin:0;letter-spacing:.3px;background:linear-gradient(90deg,#8fb0ff,#2dd4bf);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:#8b97b5;font-size:13px}
+.btn{...}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:34px}
+.card{background:linear-gradient(160deg,#18213c,#131a30);border:1px solid #232d4a;border-radius:16px;padding:18px 20px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.card .k{color:#8b97b5;font-size:12px;text-transform:uppercase;letter-spacing:.8px}
+.card .v{font-size:28px;font-weight:600;margin-top:6px}
+.section-title{display:flex;align-items:center;gap:10px;margin:34px 0 16px;font-size:15px;text-transform:uppercase;letter-spacing:1.2px;color:#9fb0d4}
+.users-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.ucard{...cursor:pointer;transition:.18s}
+.ucard:hover{transform:translateY(-3px);border-color:#3a4a75}
+.uhead{display:flex;gap:12px;align-items:center}
+.avatar{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-weight:700;color:#fff;background:...}
+.uname{font-size:15px;font-weight:600}
+.umeta{color:#8b97b5;font-size:12px;margin-top:3px}
+.upreview{margin-top:12px;color:#aab6d4;font-size:12.5px;line-height:1.45;max-height:3em;overflow:hidden;border-top:1px dashed #2a3550;padding-top:10px}
+table.files{width:100%;border-collapse:collapse}
+...
+dialog page css: .chatbar, .msglist, .bubble.user/.chat, .day-sep

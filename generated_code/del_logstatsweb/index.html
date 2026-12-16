@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>LogStatsWeb — статистика логов чата</title>
+<style>
+  :root{
+    --bg:#0f1226; --bg2:#151a35;
+    --card:#1b2140; --card2:#20284d;
+    --line:rgba(255,255,255,.09);
+    --txt:#eef1ff; --muted:#9aa3c7;
+    --user:#3b82f6; --haldi:#a855f7;
+    --ok:#22c55e; --warn:#f59e0b;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+    color:var(--txt); min-height:100vh;
+    background:radial-gradient(1200px 600px at 15% -10%,#2430a8 0%,transparent 55%),
+               radial-gradient(900px 500px at 100% 0%,#7b2ff7 0%,transparent 50%),
+               linear-gradient(160deg,var(--bg) 0%,var(--bg2) 100%);
+    background-attachment:fixed;
+  }
+  .wrap{max-width:1240px;margin:0 auto;padding:28px 20px 60px}
+
+  /* ---------- header ---------- */
+  header.top{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+  .brand h1{margin:0;font-size:30px;letter-spacing:.4px;
+    background:linear-gradient(90deg,#8ec5ff,#c084fc);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .brand p{margin:6px 0 0;color:var(--muted);font-size:13.5px;word-break:break-all}
+  .actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  button.btn{border:0;cursor:pointer;border-radius:12px;padding:11px 18px;font-weight:600;font-size:14px;color:#fff;
+    background:linear-gradient(135deg,#4f79ff,#a855f7);box-shadow:0 8px 24px rgba(90,80,220,.35);transition:.18s}
+  button.btn:hover{transform:translateY(-2px)}
+  button.btn.ghost{background:rgba(255,255,255,.07);border:1px solid var(--line);box-shadow:none;color:var(--txt)}
+  .stamp{color:var(--muted);font-size:12.5px}
+
+  /* ---------- cards ---------- */
+  .grid{display:grid;gap:16px;margin-top:24px}
+  .kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+  @media(max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:560px){.kpis{grid-template-columns:1fr}}
+
+  .card{background:linear-gradient(180deg,var(--card) 0%,var(--card2) 100%);
+    border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 14px 34px rgba(0,0,0,.28)}
+  .kpi{position:relative;overflow:hidden}
+  .kpi::after{content:"";position:absolute;inset:auto -30% -55% auto;width:60%;height:120%;border-radius:50%;
+    background:radial-gradient(circle,rgba(120,90,255,.35),transparent 70%)}
+  .kpi .label{color:var(--muted);font-size:12.5px;text-transform:uppercase;letter-spacing:.6px}
+  .kpi .value{font-size:34px;font-weight:800;margin-top:6px;line-height:1.1}
+  .kpi .sub{color:var(--muted);font-size:12.5px;margin-top:6px;word-break:break-word}
+
+  h2.sec{margin:34px 0 14px;font-size:19px;display:flex;align-items:center;gap:10px}
+  h2.sec span.dot{width:8px;height:8px;border-radius:50%;background:linear-gradient(135deg,#4f79ff,#a855f7)}
+
+  /* ---------- roles ---------- */
+  .roles{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+  .rolebar{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+  .badge{padding:5px 12px;border-radius:999px;font-size:12.5px;font-weight:700;color:#fff}
+  .badge.user{background:linear-gradient(135deg,#3b82f6,#2563eb)}
+  .badge.haldi{background:linear-gradient(135deg,#a855f7,#7c3aed)}
+  .rolebar b{font-size:24px}
+  .track{height:10px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+  .fill{height:100%;width:0;border-radius:999px;transition:width .6s ease}
+  .fill.user{background:linear-gradient(90deg,#3b82f6,#60a5fa)}
+  .fill.haldi{background:linear-gradient(90deg,#a855f7,#c084fc)}
+
+  /* ---------- tables / lists ---------- */
+  .files{max-height:420px;overflow:auto}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
+  th{color:var(--muted);font-weight:600;text-transform:uppercase;font-size:11.5px;letter-spacing:.5px}
+  tbody tr:hover{background:rgba(255,255,255,.035)}
+  td.num{text-align:right;font-variant-numeric:tabular-nums}
+  .mono{font-family:Consolas,"Courier New",monospace}
+
+  /* ---------- messages ---------- */
+  .msg{border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:12px;
+    background:rgba(255,255,255,.03)}
+  .msghead{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+  .msghead time{color:var(--muted);font-size:12.5px;font-family:Consolas,monospace}
+  .author{color:var(--txt);font-size:13px;font-weight:600}
+  .body{white-space:pre-wrap;word-break:break-word;color:#dfe4ff;font-size:13.8px;line-height:1.55;max-height:220px;overflow:auto}
+  .msg.user{border-left:3px solid var(--user)}
+  .msg.haldi{border-left:3px solid var(--haldi)}
+
+  .empty,.warnbox{color:var(--muted);font-size:13.5px;padding:8px 2px}
+  .warnbox{color:#ffd479}
+  footer.ft{text-align:center;color:var(--muted);font-size:12.5px;margin-top:40px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">
+      <h1>LogStatsWeb</h1>
+      <p id="rootPath">—</p>
+    </div>
+    <div class="actions">
+      <button class="btn" id="refreshBtn">Обновить</button>
+      <button class="btn ghost" id="reloadBtn">Пересканировать</button>
+      <span class="stamp" id="stamp">—</span>
+    </div>
+  </header>
+
+  <section class="grid kpis">
+    <div class="card kpi"><div class="label">Файлов</div><div class="value" id="kFiles">0</div><div class="sub" id="kScan">—</div></div>
+    <div class="card kpi"><div class="label">Сообщений</div><div class="value" id="kMsgs">0</div><div class="sub" id="kRoles">—</div></div>
+    <div class="card kpi"><div class="label">Последняя запись</div><div class="value" id="kLast">—</div><div class="sub">макс. timestamp в логах</div></div>
+    <div class="card kpi"><div class="label">Корень логов</div><div class="value" style="font-size:15px;word-break:break-all">chat_logs</div><div class="sub" id="kRoot">—</div></div>
+  </section>
+
+  <h2 class="sec"><span class="dot"></span>Разбивка по ролям</h2>
+  <section class="grid roles">
+    <div class="card">
+      <div class="rolebar"><span class="badge user">USER</span><b id="rUser">0</b></div>
+      <div class="track"><div class="fill user" id="fUser"></div></div>
+    </div>
+    <div class="card">
+      <div class="rolebar"><span class="badge haldi">HALDI</span><b id="rHaldi">0</b></div>
+      <div class="track"><div class="fill haldi" id="fHaldi"></div></div>
+    </div>
+  </section>
+
+  <h2 class="sec"><span class="dot"></span>Файлы логов</h2>
+  <section class="card files">
+    <table>
+      <thead><tr><th>Файл</th><th class="num">Размер</th><th class="num">Сообщ.</th><th class="num">USER</th><th class="num">HALDI</th><th>Последняя запись</th></tr></thead>
+      <tbody id="filesBody"><tr><td colspan="6" class="empty">Загрузка…</td></tr></tbody>
+    </table>
+  </section>
+
+  <h2 class="sec"><span class="dot"></span>Последние сообщения</h2>
+  <section class="card" id="recentBox"><div class="empty">Загрузка…</div></section>
+
+  <footer class="ft">POC · HaldiCode · <span class="mono">/api/stats</span></footer>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;")
+  .replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+
+function fmtSize(bytes){
+  const u=["B","KB","MB","GB"]; let n=Number(bytes)||0, i=0;
+  while(n>=1024 && i<u.length-1){n/=1024;i++;}
+  return (i===0? n : n.toFixed(1))+" "+u[i];
+}
+
+function renderFiles(files){
+  const tb=$("filesBody");
+  if(!files || !files.length){tb.innerHTML='<tr><td colspan="6" class="empty">Файлов не найдено.</td></tr>';return;}
+  tb.innerHTML = files.map(f=>`<tr>
+    <td class="mono">${esc(f.rel_path)}</td>
+    <td class="num">${fmtSize(f.size_bytes)}</td>
+    <td class="num">${f.messages}</td>
+    <td class="num">${f.user}</td>
+    <td class="num">${f.haldi}</td>
+    <td class="mono" style="color:var(--muted)">${esc(f.last_ts)}</td></tr>`).join("");
+}
+
+function renderRecent(list){
+  const box=$("recentBox");
+  if(!list || !list.length){box.innerHTML='<div class="empty">Сообщений не найдено.</div>';return;}
+  box.innerHTML = list.map(m=>{
+    const isH = (m.role||"").toUpperCase()==="HALDI";
+    return `<div class="msg ${isH?"haldi":"user"}">
+      <div class="msghead">
+        <span class="badge ${isH?"haldi":"user"}">${esc(m.role||"—")}</span>
+        <span class="author">${esc(m.author || (isH?"HaldiCode":"USER"))}</span>
+        <time>${esc((m.timestamp||"").replace("T"," "))}</time>
+      </div>
+      <div class="body">${esc(m.text)}</div>
+    </div>`;}).join("");
+}
+
+async function load(force){
+  $("refreshBtn").disabled=true; $("reloadBtn").disabled=true;
+  try{
+    const r = await fetch("/api/stats"+(force?"?refresh=1":""), {cache:"no-store"});
+    const s = await r.json();
+    const total = (s.roles?.USER||0)+(s.roles?.HALDI||0) || 1;
+
+    $("rootPath").textContent = s.root;
+    $("kRoot").textContent = s.root;
+    $("kFiles").textContent = s.files_total ?? 0;
+    $("kMsgs").textContent  = s.messages_total ?? 0;
+    $("kScan").textContent  = "скан: "+(s.scan_seconds??"—")+" c";
+    $("kRoles").textContent = `USER ${s.roles?.USER??0} / HALDI ${s.roles?.HALDI??0}`;
+    $("kLast").textContent  = s.last_timestamp ?? "—";
+
+    const u=s.roles?.USER||0, h=s.roles?.HALDI||0;
+    $("rUser").textContent=u; $("rHaldi").textContent=h;
+    $("fUser").style.width=Math.round(u/total*100)+"%";
+    $("fHaldi").style.width=Math.round(h/total*100)+"%";
+
+    renderFiles(s.files);
+    renderRecent(s.recent);
+
+    const w = (s.warnings||[]).map(x=>`<div class="warnbox">${esc(x)}</div>`).join("");
+    $("stamp").innerHTML = `обновлено ${esc(s.generated_at)}${w? " · <span style='color:#ffd479'>предупреждений: "+s.warnings.length+"</span>":""}`;
+  }catch(e){
+    $("stamp").textContent="ошибка загрузки";
+    console.error(e);
+  }finally{
+    $("refreshBtn").disabled=false; $("reloadBtn").disabled=false;
+  }
+}
+
+$("refreshBtn").addEventListener("click",()=>load(false));
+$("reloadBtn").addEventListener("click",()=>load(true));
+load(false);
+</script>
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Chat POC</title>
+  <link rel="stylesheet" href="/static/style.css?v=0" />
+</head>
+<body>
+  <main class="shell">
+
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand__dot"></span>
+        <h1 class="brand__title">Chat POC</h1>
+      </div>
+
+      <div class="topbar__meta">
+        <span class="badge" id="endpointBadge">127.0.0.1:24024</span>
+        <span class="clock" id="clockLabel">--:--</span>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab is-active" data-tab="code" role="tab" type="button">Код</button>
+      <button class="tab" data-tab="logs" role="tab" type="button">Логи</button>
+    </nav>
+
+    <section class="panes">
+
+      <!-- ------------------------------ CODE ------------------------------ -->
+      <div class="pane is-active" id="paneCode" data-pane="code">
+        <pre class="code-block"><code id="codeBlock">Загрузка кода...</code></pre>
+      </div>
+
+      <!-- ------------------------------- LOGS ----------------------------- -->
+      <div class="pane" id="paneLogs" data-pane="logs">
+        <div class="logbar">
+          <div class="filters" role="group" aria-label="Фильтр уровня">
+            <button class="filter is-active" data-level="ALL" type="button">Все</button>
+            <button class="filter" data-level="INFO" type="button">INFO</button>
+            <button class="filter" data-level="ERROR" type="button">ERROR</button>
+          </div>
+
+          <span class="counter" id="logCounter">0 строк</span>
+
+          <label class="autoscroll">
+            <input type="checkbox" id="autoScrollToggle" checked />
+            <span>Автопрокрутка</span>
+          </label>
+        </div>
+
+        <div class="logwrap" id="logWrap">
+          <pre class="log-block" id="logBlock"></pre>
+          <div class="empty-state" id="logsEmptyState" hidden>
+            <span class="empty-state__icon">&#128220;</span>
+            <p class="empty-state__title">Журнал пуст</p>
+            <p class="empty-state__hint">События появятся здесь, как только сервер начнёт их писать.</p>
+          </div>
+        </div>
+
+        <footer class="logfoot">
+          <span id="logSourceLabel">logs/server.log</span>
+          <span id="logBufferedLabel">buffer: 0</span>
+        </footer>
+      </div>
+
+    </section>
+
+    <footer class="bottombar">
+      <button class="btn-close" id="closeButton" type="button">Закрыть</button>
+    </footer>
+
+  </main>
+
+  <script src="/static/app.js?v=0"></script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+.keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.key-eq { grid-row: span 2; }
+.key-zero { grid-column: span 2; }
+.key-dot { grid-column: span 2; }

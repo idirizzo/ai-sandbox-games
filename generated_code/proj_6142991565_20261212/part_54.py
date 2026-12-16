@@ -1,0 +1,3 @@
+prev = st['board'][t]; ep0 = st['ep']
+        ...apply...
+        note = ('O-O' if t>f else 'O-O-O') if castle else (GLYPH-ish)

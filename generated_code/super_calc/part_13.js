@@ -1,0 +1,3 @@
+function pressDigit(d) {
+  if (op === null || pend !== null) ... 
+}

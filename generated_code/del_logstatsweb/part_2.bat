@@ -1,0 +1,3 @@
+set LOGSTATS_HOST=0.0.0.0
+set LOGSTATS_PORT=9000
+run_web.bat

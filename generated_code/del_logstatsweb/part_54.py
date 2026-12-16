@@ -1,0 +1,3 @@
+class Server(ThreadingHTTPServer):
+    daemon_threads=True
+    def __init__(self, addr, index): ...
