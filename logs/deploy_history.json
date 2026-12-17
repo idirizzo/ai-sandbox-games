@@ -15,6 +15,10 @@
     "killcat": {
       "ts": 1797496264,
       "url": "http://killcat.92.5.121.90.nip.io"
+    },
+    "qwen-calc": {
+      "ts": 1797509742,
+      "url": "http://qwen-calc.92.5.121.90.nip.io"
     }
   },
   "ora_index": "http://92.5.121.90",
@@ -76,6 +80,6 @@
         "title": "web_calc"
       }
     },
-    "checked": 1797509674
+    "checked": 0
   }
 }

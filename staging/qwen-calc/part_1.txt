@@ -1,0 +1,15 @@
+Проект: qwen_calc — веб-калькулятор (+, −, ×, ÷) с кнопками для телефона и ПК.
+
+Файлы (2 шт.): app.py, run.bat.
+
+Логика:
+• app.py — stdlib http.server.HTTPServer(("0.0.0.0", 8080), Handler) + serve_forever() в главном потоке; HTML = r"""...""" со встроенными CSS/JS.
+• Экран (дисплей) и поле ввода, кнопки цифр 0–9, «.», C, ⌫, =, операции ÷ × − +.
+• JS: data-атрибуты + querySelectorAll вместо onclick; вычисление через безопасный разбор выражения (без eval), деление на ноль → «Ошибка».
+• Клавиатура ПК: Digit/plus/minus/multiply/slash, Enter = «=», Backspace = ⌫, Escape = C.
+• Адаптив: сетка кнопок на CSS Grid, крупные кнопки на мобильном (@media max-width 480px), viewport-мета.
+• Браузер: threading.Timer(0.4, lambda: webbrowser.open("http://127.0.0.1:8080")).start().
+• Начальное значение ввода — "" (пустое).
+• run.bat: cd /d "%~dp0", запуск D:\Projects\ai-sandbox\.venv\Scripts\python.exe app.py, :END перед pause.
+
+Писать код по этому ТЗ или внести правки?
