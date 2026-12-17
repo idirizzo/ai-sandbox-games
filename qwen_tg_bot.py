@@ -449,5 +449,5 @@ if __name__ == "__main__":
     print("Audio ASR  : READY (lazy -> GPU.0/CPU)")
     print("=" * 60, flush=True)
     log("Telegram-бот QwenDeploy запущен и ждет команд...")
-    import sys as _s; _s.path.insert(0, r"D:\AI"); import deploy_menu_addon; deploy_menu_addon.install(globals())
+    import sys as _s; _s.path.insert(0, r"D:\AI"); import deploy_menu_addon; deploy_menu_addon.install(globals()); import deploy_dates_addon; deploy_dates_addon.install(globals())
     bot.infinity_polling(skip_pending=True)

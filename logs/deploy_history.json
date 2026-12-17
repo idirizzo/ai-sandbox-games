@@ -1,0 +1,81 @@
+{
+  "oracle": {
+    "cats": {
+      "ts": 1797265522,
+      "url": "http://cats.92.5.121.90.nip.io"
+    },
+    "chess": {
+      "ts": 1797264977,
+      "url": "http://chess.92.5.121.90.nip.io"
+    },
+    "fireball": {
+      "ts": 1797509706,
+      "url": "http://fireball.92.5.121.90.nip.io"
+    },
+    "killcat": {
+      "ts": 1797496264,
+      "url": "http://killcat.92.5.121.90.nip.io"
+    }
+  },
+  "ora_index": "http://92.5.121.90",
+  "ora_checked": 0,
+  "gh": {
+    "pages_url": "https://idirizzo.github.io/ai-sandbox-games/",
+    "dep_ts": 1797500586,
+    "apps": {
+      "cat-tank": {
+        "url": "https://idirizzo.github.io/ai-sandbox-games/cat-tank/",
+        "title": "Cat Tank v3"
+      },
+      "cat-tank-v2": {
+        "url": "https://idirizzo.github.io/ai-sandbox-games/cat-tank-v2/",
+        "title": "cat_tank_v2"
+      },
+      "chess": {
+        "url": "https://idirizzo.github.io/ai-sandbox-games/chess/",
+        "title": "Chess 8081"
+      },
+      "chess-network": {
+        "url": "https://idirizzo.github.io/ai-sandbox-games/chess-network/",
+        "title": "chess_network"
+      },
+      "del-logstatsweb": {
+        "url": "https://idirizzo.github.io/ai-sandbox-games/del-logstatsweb/",
+        "title": "del_logstatsweb"
+      },
+      "fireball": {
+        "url": "https://idirizzo.github.io/ai-sandbox-games/fireball/",
+        "title": "fireball"
+      },
+      "killcat": {
+        "url": "https://idirizzo.github.io/ai-sandbox-games/killcat/",
+        "title": "killcat"
+      },
+      "proj-5701974731-20261213": {
+        "url": "https://idirizzo.github.io/ai-sandbox-games/proj-5701974731-20261213/",
+        "title": "proj_5701974731_20261213"
+      },
+      "proj-6142991565-20261212": {
+        "url": "https://idirizzo.github.io/ai-sandbox-games/proj-6142991565-20261212/",
+        "title": "proj_6142991565_20261212"
+      },
+      "qwen-calc": {
+        "url": "https://idirizzo.github.io/ai-sandbox-games/qwen-calc/",
+        "title": "qwen_calc"
+      },
+      "report": {
+        "url": "https://idirizzo.github.io/ai-sandbox-games/report/",
+        "title": "report"
+      },
+      "simple-calc": {
+        "url": "https://idirizzo.github.io/ai-sandbox-games/simple-calc/",
+        "title": "simple_calc"
+      },
+      "web-calc": {
+        "url": "https://idirizzo.github.io/ai-sandbox-games/web-calc/",
+        "title": "web_calc"
+      }
+    },
+    "checked": 1797509674
+  }
+}

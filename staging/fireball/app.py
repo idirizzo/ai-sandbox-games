@@ -19,6 +19,15 @@ input[type=range]{width:160px}
 .counter{font-size:14px;color:#aab4c8}
 .counter b{color:#7fd4ff;font-weight:600}
 canvas.field{flex:1;display:block;width:100%}
+.stage{flex:1;position:relative;display:flex}
+.switch{display:flex;align-items:center;gap:8px;font-size:14px;color:#aab4c8;cursor:pointer}
+.switch input{appearance:none;width:46px;height:24px;background:#2a3145;border:1px solid #3d4d75;border-radius:999px;position:relative;transition:.2s;cursor:pointer}
+.switch input::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#6b7a9c;transition:.2s}
+.switch input:checked{background:#1f4d7a}
+.switch input:checked::after{left:23px;background:#7fd4ff}
+.switch input:disabled{opacity:.45;cursor:not-allowed}
+#goal{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.6);font-size:88px;font-weight:800;letter-spacing:8px;color:#7fd4ff;text-shadow:0 0 32px #1d4e7a;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
+#goal.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
 </style>
 </head>
 <body>
@@ -28,10 +37,14 @@ canvas.field{flex:1;display:block;width:100%}
   <button data-action="reset">Сброс</button>
   <label>Скорость <input type="range" id="speedRange" min="1" max="20" step="1" value="" data-default="6"></label>
   <span class="counter">Толчки: <b id="bumpCount">0</b></span>
-<span class="counter">Попадания: <b id="hitCount">0</b></span>
+  <span class="counter">Попадания: <b id="hitCount">0</b></span>
+  <label class="switch"><input type="checkbox" id="turboToggle" checked disabled> Турбо</label>
 </div>
 
-<canvas id="field" class="field"></canvas>
+<div class="stage">
+  <canvas id="field" class="field"></canvas>
+  <div id="goal">GOAL</div>
+</div>
 
 <script>
 const canvas   = document.querySelector("#field");
@@ -39,10 +52,12 @@ const ctx      = canvas.getContext("2d");
 const panel    = document.querySelector(".panel");
 const speedRange = document.querySelector("#speedRange");
 const toggleBtn  = document.querySelector("#toggleBtn");
-const bumpCount  = document.querySelector("#bumpCount");
-const hitCount   = document.querySelector("#hitCount");
+const bumpCount   = document.querySelector("#bumpCount");
+const hitCount    = document.querySelector("#hitCount");
+const turboToggle = document.querySelector("#turboToggle");
+const goalEl      = document.querySelector("#goal");
 
-const R = 18;          // радиус шарика
+const R = 18;          // начальный радиус шарика
 const MAX_SPEED = 9;   // предел скорости
 const BASE = 6;        // базовая скорость слайдера
 const BUMP_MS = 500;   // период случайного толчка
@@ -52,19 +67,43 @@ let running = true;
 let bumps = 0;
 let hits = 0;
 let lastBump = 0;
+let r = R;             // текущий радиус (уменьшается при попаданиях)
+let cap = MAX_SPEED;   // текущий предел скорости (растёт при попаданиях)
+let turbo = true;      // режим турбо
+let goalTimer = 0;
 
 function rand(a, b){ return a + Math.random() * (b - a); }
 
 function clampSpeed(){
   const sp = Math.hypot(ball.vx, ball.vy);
-  if (sp > MAX_SPEED){
-    const k = MAX_SPEED / sp;
+  if (sp > cap){
+    const k = cap / sp;
     ball.vx *= k; ball.vy *= k;
   } else if (sp < 1.5){
     const ang = rand(0, Math.PI * 2);
     ball.vx = Math.cos(ang) * 3;
     ball.vy = Math.sin(ang) * 3;
   }
+}
+
+function showGoal(){
+  goalEl.classList.add("show");
+  clearTimeout(goalTimer);
+  goalTimer = setTimeout(function(){ goalEl.classList.remove("show"); }, 900);
+}
+
+function hitBall(){
+  hits++;
+  hitCount.textContent = String(hits);
+  turboToggle.disabled = false;
+  if (turbo){
+    const ang = rand(0, Math.PI * 2), sp = rand(4, cap) * 1.35;
+    ball.vx = Math.cos(ang) * sp;
+    ball.vy = Math.sin(ang) * sp;
+    clampSpeed();
+    r = Math.max(6, r - 1.5);
+  }
+  showGoal();
 }
 
 function reset(){
@@ -75,6 +114,11 @@ function reset(){
   ball.vy = Math.sin(ang) * sp;
   bumps = 0;
   hits = 0;
+  r = R;
+  cap = MAX_SPEED;
+  turbo = true;
+  turboToggle.checked = true;
+  turboToggle.disabled = true;
   bumpCount.textContent = "0";
   hitCount.textContent = "0";
 }
@@ -90,20 +134,20 @@ function bump(){
 function step(mult){
   ball.x += ball.vx * mult;
   ball.y += ball.vy * mult;
-  if (ball.x < R)     { ball.x = R;     ball.vx = Math.abs(ball.vx); }
-  if (ball.x > canvas.width - R) { ball.x = canvas.width - R; ball.vx = -Math.abs(ball.vx); }
-  if (ball.y < R)     { ball.y = R;     ball.vy = Math.abs(ball.vy); }
-  if (ball.y > canvas.height - R){ ball.y = canvas.height - R; ball.vy = -Math.abs(ball.vy); }
+  if (ball.x < R)     { ball.x = r;     ball.vx = Math.abs(ball.vx); }
+  if (ball.x > canvas.width - r) { ball.x = canvas.width - r; ball.vx = -Math.abs(ball.vx); }
+  if (ball.y < r)     { ball.y = r;     ball.vy = Math.abs(ball.vy); }
+  if (ball.y > canvas.height - r){ ball.y = canvas.height - r; ball.vy = -Math.abs(ball.vy); }
 }
 
 function draw(){
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-  const g = ctx.createRadialGradient(ball.x - 6, ball.y - 6, 2, ball.x, ball.y, R + 4);
+  const g = ctx.createRadialGradient(ball.x - 6, ball.y - 6, 2, ball.x, ball.y, r + 4);
   g.addColorStop(0, "#bfe9ff");
   g.addColorStop(0.5, "#3f8fd8");
   g.addColorStop(1, "#1d4e7a");
   ctx.beginPath();
-  ctx.arc(ball.x, ball.y, R, 0, Math.PI * 2);
+  ctx.arc(ball.x, ball.y, r, 0, Math.PI * 2);
   ctx.fillStyle = g;
   ctx.fill();
 }
@@ -144,14 +188,10 @@ canvas.addEventListener("pointerdown", function(e){
   const mx = e.clientX - rect.left;
   const my = e.clientY - rect.top;
   const dx = mx - ball.x, dy = my - ball.y;
-  if (dx * dx + dy * dy <= R * R){
-    hits++;
-    hitCount.textContent = String(hits);
-    const ang = rand(0, Math.PI * 2), sp = rand(4, MAX_SPEED);
-    ball.vx = Math.cos(ang) * sp;
-    ball.vy = Math.sin(ang) * sp;
-  }
+  if (dx * dx + dy * dy <= r * r) hitBall();
 });
+
+turboToggle.addEventListener("change", function(){ turbo = turboToggle.checked; });
 
 speedRange.value = speedRange.dataset.default;
 window.addEventListener("resize", fit);
