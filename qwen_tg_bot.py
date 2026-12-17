@@ -155,9 +155,10 @@ def exec_both(project="chess_network", commit_msg=""):
 
 def exec_restart_bots():
     bat = r"D:\AI\run_remote_restart.bat"
-    open(bat, "w").write("@echo off\r\nset PYTHONUTF8=1\r\ncd /d D:\\AI\r\npython D:\\AI\\manage_bots.py --restart > D:\\AI\\restart_last.log 2>&1\r\npython D:\\AI\\send_restart_log.py\r\n")
+    open(bat, "w", encoding="ascii").write("@echo off\r\nset PYTHONUTF8=1\r\nset PYTHONIOENCODING=utf-8\r\ncd /d D:\\AI\r\npython D:\\AI\\manage_bots.py --restart > D:\\AI\\restart_last.log 2>&1\r\npython D:\\AI\\send_restart_log.py\r\n")
     ps = "$a = @{ CommandLine = 'cmd.exe /c D:\\AI\\run_remote_restart.bat'; CurrentDirectory = 'D:\\AI' }; Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments $a"
-    subprocess.run(["powershell.exe", "-NoProfile", "-Command", ps], capture_output=True)
+    res_wmi = subprocess.run(["powershell.exe", "-NoProfile", "-Command", ps], capture_output=True, text=True)
+    log(f"EXEC -> WMI restart: {(res_wmi.stdout or '').strip()} | ERR: {(res_wmi.stderr or '').strip()}")
 
 def get_stack_status():
     import urllib.request
@@ -180,7 +181,8 @@ TOOLS = [
     {"type": "function", "function": {"name": "deploy_oracle", "description": "Деплоит или релизит проект на сервер Oracle VPS.", "parameters": {"type": "object", "properties": {"project": {"type": "string"}}, "required": []}}},
     {"type": "function", "function": {"name": "deploy_github", "description": "Коммитит и пушит обновления в GitHub.", "parameters": {"type": "object", "properties": {"commit_msg": {"type": "string"}}, "required": []}}},
     {"type": "function", "function": {"name": "deploy_both", "description": "Деплоит проект сразу на Oracle VPS и в GitHub.", "parameters": {"type": "object", "properties": {"project": {"type": "string"}, "commit_msg": {"type": "string"}}, "required": []}}},
-    {"type": "function", "function": {"name": "restart_bots", "description": "Перезапускает всех Telegram-ботов (вызывать только при явном запросе перезапустить ботов).", "parameters": {"type": "object", "properties": {}, "required": []}}}
+    {"type": "function", "function": {"name": "restart_bots", "description": "Перезапускает всех Telegram-ботов (вызывать только при явном запросе перезапустить ботов).", "parameters": {"type": "object", "properties": {}, "required": []}}},
+    {"type": "function", "function": {"name": "run_powershell", "description": "Выполняет команду PowerShell на ПК (после подтверждения кнопкой).", "parameters": {"type": "object", "properties": {"command": {"type": "string"}}, "required": ["command"]}}}
 ]
 from asr_intel import IntelQwenASR
 asr_engine = None
@@ -201,6 +203,23 @@ def block_strangers(message):
 def cmd_logs(m):
     s = open(r"D:\AI\restart_last.log", "rb").read().decode("utf-8", "replace") if os.path.isfile(r"D:\AI\restart_last.log") else "Пусто"
     bot.reply_to(m, s[-3800:])
+
+import html, re, sys, time
+sys.path.insert(0, r"D:\AI")
+import ps_runner
+ps_pending = {}
+def ask_ps(msg, cmd):
+    cmd = (cmd or "").strip()
+    if not cmd: return bot.reply_to(msg, "Использование: /ps <команда>")
+    pid = f"{msg.message_id}_{int(time.time())%10000}"
+    ps_pending[pid] = cmd
+    kb = InlineKeyboardMarkup()
+    kb.add(InlineKeyboardButton("Выполнить PS", callback_data=f"psok:{pid}"), InlineKeyboardButton("Отмена", callback_data=f"psno:{pid}"))
+    bot.reply_to(msg, f"PowerShell:\n<pre>{html.escape(cmd[:3500])}</pre>", parse_mode="HTML", reply_markup=kb)
+
+@bot.message_handler(commands=["ps"], func=lambda m: m.chat.id == ALLOWED_ID)
+def cmd_ps(m):
+    ask_ps(m, re.sub(r"^/ps(?:@\w+)?\s*", "", m.text or "", count=1))
 
 @bot.message_handler(commands=["status"], func=lambda m: m.chat.id == ALLOWED_ID)
 def cmd_status(message):
@@ -289,6 +308,9 @@ def process_qwen_text(message, user_text):
                 text, kb = build_projects_view(args.get("sort_by", "date"))
                 bot.reply_to(message, text, reply_markup=kb)
                 return
+            if fn == "run_powershell":
+                ask_ps(message, str(args.get("command") or ""))
+                return
             if fn == "deploy_github":
                 args.setdefault("commit_msg", "Update via QwenDeploy")
                 desc = f"GitHub (commit: {args['commit_msg']})"
@@ -348,6 +370,17 @@ def cmd_projects(message):
     log(f"CMD  <- {user_label(message.from_user)}: /projects ({arg})")
     text, kb = build_projects_view(arg)
     bot.reply_to(message, text, reply_markup=kb)
+
+@bot.callback_query_handler(func=lambda c: c.message.chat.id == ALLOWED_ID and c.data.startswith(("psok:", "psno:")))
+def handle_ps_cb(c):
+    act, pid = c.data.split(":", 1)
+    bot.answer_callback_query(c.id)
+    cmd = ps_pending.pop(pid, None)
+    if act == "psno" or not cmd:
+        return bot.edit_message_text("Отменено." if act == "psno" else "Команда устарела.", c.message.chat.id, c.message.message_id)
+    bot.edit_message_text("Выполняю PowerShell...", c.message.chat.id, c.message.message_id)
+    rc, out = ps_runner.run_ps(cmd)
+    ps_runner.send_ps(bot, c.message.chat.id, rc, out)
 
 @bot.callback_query_handler(func=lambda c: c.message.chat.id == ALLOWED_ID and c.data.startswith(("sort:", "pick:")))
 def handle_project_picker(call):
@@ -414,4 +447,5 @@ if __name__ == "__main__":
     print("Audio ASR  : READY (lazy -> GPU.0/CPU)")
     print("=" * 60, flush=True)
     log("Telegram-бот QwenDeploy запущен и ждет команд...")
+    import sys as _s; _s.path.insert(0, r"D:\AI"); import deploy_menu_addon; deploy_menu_addon.install(globals())
     bot.infinity_polling(skip_pending=True)
