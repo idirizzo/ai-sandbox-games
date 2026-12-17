@@ -1,0 +1,7 @@
+const catKeys = {x:0,y:0}; // from WASD or dpad (side==='cat')
+const tankKeys = {x:0,y:0,fire:false};
+let humanCat = false, humanTank = false;
+if (side === 'cat') {
+  if (dpad/wasd) humanCat = true;
+  if (tankKeys.fire || arrows) humanTank = true;
+} else { ... }

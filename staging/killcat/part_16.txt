@@ -1,0 +1,6 @@
+@echo off
+cd /d "%~dp0"
+D:\...\python.exe app.py
+goto :END
+:END
+pause

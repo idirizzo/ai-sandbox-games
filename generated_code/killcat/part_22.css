@@ -1,0 +1,5 @@
+#dpad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;flex:2}
+.k-up{grid-column:2;grid-row:1}
+.k-left{grid-column:1;grid-row:2}
+.k-right{grid-column:3;grid-row:2}
+.k-down{grid-column:2;grid-row:2}

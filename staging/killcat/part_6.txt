@@ -1,0 +1,2 @@
+catHuman = catKeysActive || (side==='cat' && dpadActive)
+tankHuman = tankKeysActive || (side==='tank' && dpadActive)

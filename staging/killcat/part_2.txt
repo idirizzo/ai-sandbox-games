@@ -1,0 +1,4 @@
+#pad { display:flex; gap:10px; align-items:stretch; margin-top:8px; }
+#dpad { display:grid; grid-template-columns: repeat(3, 1fr); gap:8px; flex: 1; }
+button { touch-action:none; user-select:none; -webkit-user-select:none; background:#242b3a; border:1px solid #39435c; color:#e8ecf4; font-size:20px; padding:14px 0; border-radius:10px; }
+button:active, button.on { background:#3a7bd5; }

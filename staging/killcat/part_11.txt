@@ -1,0 +1,4 @@
+let fwd = (up?1:0) + (down?-1:0);
+let turn = (left?-1:0)+(right?1:0);
+tank.angle += turn * 2.0 * dt;
+tank.x += Math.cos(tank.angle)*fwd*speed*dt; ...

@@ -1,0 +1,9 @@
+const dpadHeld = held.size > 0 (кроме restart/side)
+let catManual = false, tankManual = false;
+if (side === 'cat') {
+   catManual = wasdActive || dpadActive;
+   tankManual = arrowsActive || fireHeld;
+} else {
+   tankManual = dpadActive || arrowsActive || fireHeld;  // hmm
+   catManual = wasdActive;
+}

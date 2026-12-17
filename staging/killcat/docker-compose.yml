@@ -1,0 +1,12 @@
+services:
+  app:
+    build: .
+    container_name: killcat
+    restart: unless-stopped
+    mem_limit: 256m
+    networks:
+      - webnet
+
+networks:
+  webnet:
+    external: true

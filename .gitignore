@@ -19,3 +19,5 @@ ov_cache/
 
 models/
 ov_cache/
+
+*.bak*

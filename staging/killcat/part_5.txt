@@ -1,0 +1,4 @@
+let side = 'cat'; // 'cat' | 'tank'
+// human controls cat via WASD/dpad; tank via arrows/fire
+const catCtl = {x,y,fire:false};  // from dpad/WASD when side==='cat'
+const tankCtl = {...}
