@@ -28,6 +28,7 @@ canvas.field{flex:1;display:block;width:100%}
   <button data-action="reset">Сброс</button>
   <label>Скорость <input type="range" id="speedRange" min="1" max="20" step="1" value="" data-default="6"></label>
   <span class="counter">Толчки: <b id="bumpCount">0</b></span>
+<span class="counter">Попадания: <b id="hitCount">0</b></span>
 </div>
 
 <canvas id="field" class="field"></canvas>
@@ -39,6 +40,7 @@ const panel    = document.querySelector(".panel");
 const speedRange = document.querySelector("#speedRange");
 const toggleBtn  = document.querySelector("#toggleBtn");
 const bumpCount  = document.querySelector("#bumpCount");
+const hitCount   = document.querySelector("#hitCount");
 
 const R = 18;          // радиус шарика
 const MAX_SPEED = 9;   // предел скорости
@@ -48,6 +50,7 @@ const BUMP_MS = 500;   // период случайного толчка
 let ball = {x: 0, y: 0, vx: 0, vy: 0};
 let running = true;
 let bumps = 0;
+let hits = 0;
 let lastBump = 0;
 
 function rand(a, b){ return a + Math.random() * (b - a); }
@@ -71,7 +74,9 @@ function reset(){
   ball.vx = Math.cos(ang) * sp;
   ball.vy = Math.sin(ang) * sp;
   bumps = 0;
+  hits = 0;
   bumpCount.textContent = "0";
+  hitCount.textContent = "0";
 }
 
 function bump(){
@@ -132,6 +137,20 @@ const actions = {
 
 document.querySelectorAll("[data-action]").forEach(function(btn){
   btn.addEventListener("click", function(){ actions[btn.dataset.action](); });
+});
+
+canvas.addEventListener("pointerdown", function(e){
+  const rect = canvas.getBoundingClientRect();
+  const mx = e.clientX - rect.left;
+  const my = e.clientY - rect.top;
+  const dx = mx - ball.x, dy = my - ball.y;
+  if (dx * dx + dy * dy <= R * R){
+    hits++;
+    hitCount.textContent = String(hits);
+    const ang = rand(0, Math.PI * 2), sp = rand(4, MAX_SPEED);
+    ball.vx = Math.cos(ang) * sp;
+    ball.vy = Math.sin(ang) * sp;
+  }
 });
 
 speedRange.value = speedRange.dataset.default;
