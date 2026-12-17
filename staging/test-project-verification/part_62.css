@@ -1,0 +1,7 @@
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,sans-serif;background:#1f2430;color:#e8e8ee;min-height:100vh;display:flex;justify-content:center;padding:24px}
+.wrap{display:flex;gap:24px;align-items:flex-start}
+#board{width:min(70vh,560px);aspect-ratio:1;display:grid;grid-template-columns:repeat(8,1fr);border:3px solid #2a2f3c;border-radius:6px;overflow:hidden;background:#b58359}
+.sq{position:relative;display:flex;align-items:center;justify-content:center;font-size:min(4.6vh,40px);cursor:pointer;user-select:none}
+.light{background:#f0d9b5}.dark{background:#b58359}
+.sel{outline:3px solid #ffd166 inset? }

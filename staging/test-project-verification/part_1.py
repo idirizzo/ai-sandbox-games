@@ -1,0 +1,3 @@
+PIECES = {  # start position
+ 'r','n','b','q','k' uppercase for white... 
+}
