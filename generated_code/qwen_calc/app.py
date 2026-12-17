@@ -172,7 +172,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
 def main():
     threading.Timer(0.4, lambda: webbrowser.open("http://127.0.0.1:8080")).start()
-    server = http.server.HTTPServer(("0.0.0.0", PORT), Handler)
+    server = http.server.ThreadingHTTPServer(("0.0.0.0", PORT), Handler)
     try:
         server.serve_forever()
     except KeyboardInterrupt:

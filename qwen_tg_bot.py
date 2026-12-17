@@ -123,7 +123,9 @@ def exec_oracle(project="chess_network", do_sync=True):
         slug = "chess" if proj == "chess_network" else proj.replace("_", "-")
         url = m.group(0) if m else f"http://{slug}.92.5.121.90.nip.io"
         head = f"{sync_msg}\n\n" if sync_msg else ""
-        return f"{head}{full[-2200:]}\n\nСсылка Oracle: {url}"
+        if res.returncode == 0:
+            return f"{head}{full[-2200:]}\n\nOracle: {url}\nВсе игры Oracle: http://92.5.121.90"
+        return f"{head}{full[-2200:]}\n\nOracle: ОШИБКА (ExitCode {res.returncode}), ссылка не создана."
     except Exception as e:
         log(f"ERR  -> Oracle deploy: {e}")
         return f"Ошибка Oracle deploy: {e}"
@@ -141,7 +143,7 @@ def exec_github(commit_msg="Deploy via Qwen TG", do_sync=True):
         if r.returncode != 0 and "nothing to commit" not in (r.stdout + r.stderr):
             break
     log("DONE -> GitHub push завершен.")
-    logs.append("GitHub: https://github.com/idirizzo/ai-sandbox-games\nActions: https://github.com/idirizzo/ai-sandbox-games/actions")
+    logs.append("Pages (все игры): https://idirizzo.github.io/ai-sandbox-games/\nGitHub: https://github.com/idirizzo/ai-sandbox-games\nActions: https://github.com/idirizzo/ai-sandbox-games/actions")
     return "\n".join(logs).strip()[-3200:]
 
 def exec_both(project="chess_network", commit_msg=""):
